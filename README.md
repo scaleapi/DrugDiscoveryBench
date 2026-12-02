@@ -147,7 +147,7 @@ model), front everything with a proxy — see the [next section](#running-agains
 For **gemini-cli**, the key and base URL must match: with no `GOOGLE_GEMINI_BASE_URL`,
 `GEMINI_API_KEY` is a Google AI Studio key (`AIza…`) and calls go direct to Google;
 if you set a gateway base URL, `GEMINI_API_KEY` must be **that gateway's key**.
-`run_eval.sh` defaults the base URL to a LiteLLM proxy **root** (not the `/gemini`
+When `LLM_BASE_URL` is set, `run_eval.sh` defaults the base URL to that LiteLLM proxy **root** (not the `/gemini`
 passthrough) so `vertex_ai/…` models route to Vertex and `google_web_search`
 grounding uses Vertex quota instead of the Gemini Developer API's 1,500/day cap.
 Use a `vertex_ai/global/gemini-3.x` model for that path. Details: [docs/model-proxy.md](docs/model-proxy.md#gemini-cli).

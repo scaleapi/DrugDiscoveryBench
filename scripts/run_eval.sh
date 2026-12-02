@@ -132,16 +132,23 @@ elif [ "$AGENT" = "codex" ]; then
     AE_FLAGS+=(--ae "OPENAI_API_KEY=$OPENAI_API_KEY")
     [ -n "${OPENAI_BASE_URL:-}" ] && AE_FLAGS+=(--ae "OPENAI_BASE_URL=$OPENAI_BASE_URL")
 elif [ "$AGENT" = "gemini-cli" ]; then
-    # Route gemini-cli through the LiteLLM proxy ROOT (not the /gemini
-    # passthrough) so vertex_ai/ models resolve to Vertex — this moves
-    # gemini-cli's google_web_search grounding onto Vertex quota instead of
-    # the Gemini Developer API's hard 1,500 searches/day cap. Use
-    # a vertex model, e.g. --model vertex_ai/global/gemini-3.5-flash. The
-    # image's baked /root/.gemini/settings.json pins api-key auth and points
+    # Two modes, chosen by whether a base URL is set (explicitly, or derived
+    # from LLM_BASE_URL above):
+    # - Proxy: GOOGLE_GEMINI_BASE_URL is the LiteLLM proxy ROOT (not the
+    #   /gemini passthrough) and GEMINI_API_KEY is that proxy's key. vertex_ai/
+    #   models resolve to Vertex, which moves gemini-cli's google_web_search
+    #   grounding onto Vertex quota instead of the Gemini Developer API's hard
+    #   1,500 searches/day cap. Use a vertex model, e.g.
+    #   --model vertex_ai/global/gemini-3.5-flash.
+    # - Direct: no base URL, GEMINI_API_KEY is a Google AI Studio key (AIza...)
+    #   and gemini-cli calls Google itself.
+    # The image's baked /root/.gemini/settings.json pins api-key auth and points
     # the web-search/web-fetch aliases at the vertex model.
-    : "${GEMINI_API_KEY:?Set GEMINI_API_KEY (LiteLLM virtual key) for gemini-cli}"
+    : "${GEMINI_API_KEY:?Set GEMINI_API_KEY for gemini-cli (the proxy key, or a Google AI Studio key when no base URL is set)}"
     AE_FLAGS+=(--ae "GEMINI_API_KEY=$GEMINI_API_KEY")
-    AE_FLAGS+=(--ae "GOOGLE_GEMINI_BASE_URL=${GOOGLE_GEMINI_BASE_URL:-https://your-litellm-proxy.example.com}")
+    if [ -n "${GOOGLE_GEMINI_BASE_URL:-}" ]; then
+        AE_FLAGS+=(--ae "GOOGLE_GEMINI_BASE_URL=$GOOGLE_GEMINI_BASE_URL")
+    fi
     # Load the image's baked SYSTEM settings (/etc/gemini-cli/settings.json). With
     # GOOGLE_GEMINI_BASE_URL set, gemini-cli >=0.47 resolves auth to 'gateway' and
     # crashes ("Invalid auth method selected") unless settings.security.auth.
