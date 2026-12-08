@@ -1,0 +1,24 @@
+apiVersion: v3
+kind: repository
+metadata:
+  name: "github.com/scaleapi/DrugDiscoveryBench"
+  displayName: "DrugDiscoveryBench"
+  description: "Opensource repository containing task and image data for DrugDiscoveryBench"
+  owner: "frontier-data"
+  tags:
+    - "team:frontier-data"
+    - "product:DrugDiscoveryBench"
+    - "repo:scaleapi/DrugDiscoveryBench"
+    - "catalog-version:0.0"
+  links:
+    - name: "DrugDiscoveryBench GitHub Repository"
+      type: repo
+      provider: github
+      url: "https://github.com/scaleapi/DrugDiscoveryBench"
+    - name: "frontier-data GitHub owning team"
+      type: other
+      provider: github
+      url: "https://github.com/orgs/scaleapi/teams/frontier-data"
+spec:
+  lifecycle: development
+  tier: tier3
